@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `FEAT-1` | `P1` | Features | Implement date & retention criteria filter (`--keep-days`, `--before`, `--after`) | `src/criteria/engine.py`, `tests/test_criteria.py` |
 | `COH-1` | `P1` | Cohesion | Implement dry-run & deletion runner with stats aggregation | `src/runner.py`, `tests/test_runner.py` |
 | `DES-1` | `P1` | Design | Build 80-column Rich console views (preview, live progress & stats output) | `src/presentation/console.py`, `src/presentation/views.py`, `tests/test_presentation.py` |
 | `SIMP-1` | `P1` | Simplicity | Build single-command Typer CLI (`bdel`) with safe auth & confirmation prompts | `src/cli.py`, `tests/test_cli.py` |
@@ -37,15 +36,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 ---
 
 ## 🚀 Features
-
-### `FEAT-1` `[P1]` — Implement date & retention criteria filter (`--keep-days`, `--before`, `--after`)
-- **Goal:** Build the deterministic filtering engine that decides whether each Bluesky record (post, reply, repost, or like) should be kept or deleted based on UTC date/retention rules and pinned-post protection.
-- **Target Components:**
-  - `src/criteria/__init__.py`, `src/criteria/engine.py`, `tests/test_criteria.py`
-- **Acceptance Criteria:**
-  1. Support `--keep-days N` (retaining records within the last `N` days relative to an injectable UTC `now` timestamp, e.g., `N = 90`) as well as explicit `--before` and `--after` UTC date/ISO-8601 boundaries, raising `ValidationError` on invalid or contradictory ranges.
-  2. Filter by record type (`posts`, `replies` detected via `record.reply`, `reposts`, `likes`, or `all`), and protect the account's pinned post by default (`keep_pinned=True`).
-  3. Return a `DeletionPlan` with per-type kept/delete counts and explicit keep/delete reasons, verified by unit tests covering leap years, timezone offsets, exact boundary timestamps, and TID fallback dates.
 
 ### `FEAT-2` `[P2]` — Add optional lightweight filters (`--match-text`, `--exclude-text`, `--max-likes`, `--max-deletes`)
 - **Goal:** Extend `src/criteria/engine.py` and the CLI with optional content, engagement, and safety-cap filters while avoiding extra API calls when those options are not used.
