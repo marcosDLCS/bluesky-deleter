@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `COH-1` | `P1` | Cohesion | Implement dry-run & deletion runner with stats aggregation | `src/runner.py`, `tests/test_runner.py` |
 | `DES-1` | `P1` | Design | Build 80-column Rich console views (preview, live progress & stats output) | `src/presentation/console.py`, `src/presentation/views.py`, `tests/test_presentation.py` |
 | `SIMP-1` | `P1` | Simplicity | Build single-command Typer CLI (`bdel`) with safe auth & confirmation prompts | `src/cli.py`, `tests/test_cli.py` |
 | `DOC-1` | `P1` | Documentation | Author concise `README.md`, `AGENTS.md` & `CONTRIBUTING.md` | `README.md`, `AGENTS.md`, `CONTRIBUTING.md` |
@@ -56,14 +55,7 @@ _No pending tasks._
 
 ## 🔗 Cohesion
 
-### `COH-1` `[P1]` — Implement dry-run & deletion runner with stats aggregation
-- **Goal:** Orchestrate the fetch -> filter -> dry-run/delete workflow cleanly in one lightweight runner module without unnecessary service abstractions or disk-persistence clutter.
-- **Target Components:**
-  - `src/runner.py`, `tests/test_runner.py`
-- **Acceptance Criteria:**
-  1. Implement `run_deletion_workflow()` orchestrating client fetch, criteria evaluation into a `DeletionPlan`, and (only when `execute=True`) batched deletion via `src/client/atproto.py`, enforcing **dry-run by default** (`execute=False`).
-  2. Support optional progress callbacks for fetch and delete phases so the CLI/UI stays cleanly decoupled from API pagination and batch loops.
-  3. Return `DeletionStats` capturing scanned, kept, protected (pinned), targeted/deleted, failed counts, per-`RecordType` breakdowns, and elapsed duration in seconds, verified with mocked client unit tests.
+_No pending tasks._
 
 ---
 
