@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `SEC-1` | `P1` | Security | Add secret & privacy scanner (`src/security.py`) with pre-commit hook | `src/security.py`, `.pre-commit-config.yaml`, `tests/test_security.py` |
 | `ARCH-2` | `P1` | Architecture | Implement AT Protocol XRPC client (`httpx`) with pagination & rate-limit backoff | `src/client/atproto.py`, `tests/test_client.py` |
 | `FEAT-1` | `P1` | Features | Implement date & retention criteria filter (`--keep-days`, `--before`, `--after`) | `src/criteria/engine.py`, `tests/test_criteria.py` |
 | `COH-1` | `P1` | Cohesion | Implement dry-run & deletion runner with stats aggregation | `src/runner.py`, `tests/test_runner.py` |
@@ -88,14 +87,7 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 ## 🛡️ Security
 
-### `SEC-1` `[P1]` — Add secret & privacy scanner (`src/security.py`) with pre-commit hook
-- **Goal:** Prevent accidental leakage of Bluesky App Passwords, session JWTs, real `did:plc:` identifiers, private tokens, or local filesystem paths in tracked files, staged diffs, or git history.
-- **Target Components:**
-  - `src/security.py`, `.pre-commit-config.yaml`, `tests/test_security.py`
-- **Acceptance Criteria:**
-  1. Implement `src/security.py` supporting `--files-only`, `--staged`, `--scan <path>`, and `--history` modes to detect Bluesky App Passwords (`xxxx-xxxx-xxxx-xxxx`), JWT tokens (`eyJ...`), generic API/auth tokens, private keys, absolute local paths (`/Users/...`, `/home/...`, `file:///`), and non-synthetic `did:plc:` identifiers.
-  2. Enforce a strict synthetic allowlist for docs and tests (e.g., `alice.test.invalid`, `did:plc:000000000000000000000001`), exiting with code `1` on any violation.
-  3. Register `privacy-secret-checker` in `.pre-commit-config.yaml` and cover all patterns, exemptions, and false-positive guards with unit tests.
+_No pending tasks._
 
 ---
 
