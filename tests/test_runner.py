@@ -199,7 +199,84 @@ def test_skips_get_profile_when_posts_not_targeted_and_aborts_on_decline() -> No
         )
 
     assert "/xrpc/app.bsky.actor.getProfile" not in calls
+    assert "/xrpc/app.bsky.feed.getPosts" not in calls
     assert "/xrpc/com.atproto.repo.applyWrites" not in calls
     assert outcome.stats.dry_run is True
     assert outcome.stats.targeted == 1
     assert outcome.stats.deleted == 0
+
+
+def test_lazy_like_hydration_runs_only_when_max_likes_set() -> None:
+    calls: list[str] = []
+    hydrated_batches: list[list[str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        if request.url.path == "/xrpc/com.atproto.server.createSession":
+            return httpx.Response(
+                200,
+                json={
+                    "did": SYNTHETIC_DID,
+                    "handle": SYNTHETIC_HANDLE,
+                    "accessJwt": "mock-access",
+                    "refreshJwt": "mock-refresh",
+                },
+            )
+        if request.url.path == "/xrpc/app.bsky.actor.getProfile":
+            return httpx.Response(200, json={})
+        if request.url.path == "/xrpc/com.atproto.repo.listRecords":
+            return httpx.Response(
+                200,
+                json={
+                    "records": [
+                        _post_item("3klow", "2026-01-01T00:00:00Z"),
+                        _post_item("3kviral", "2026-01-02T00:00:00Z"),
+                        _post_item("3krecent", "2026-12-01T00:00:00Z"),
+                    ]
+                },
+            )
+        if request.url.path == "/xrpc/app.bsky.feed.getPosts":
+            uris = request.url.params.get_list("uris")
+            hydrated_batches.append(uris)
+            return httpx.Response(
+                200,
+                json={
+                    "posts": [
+                        {
+                            "uri": f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3klow",
+                            "likeCount": 1,
+                        },
+                        {
+                            "uri": f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3kviral",
+                            "likeCount": 40,
+                        },
+                    ]
+                },
+            )
+        return httpx.Response(404)
+
+    now = datetime(2026, 12, 5, 0, 0, tzinfo=UTC)
+    with AtProtoClient(transport=httpx.MockTransport(handler)) as client:
+        client.login(SYNTHETIC_HANDLE, SYNTHETIC_PW)
+        # Without max_likes -> zero getPosts calls
+        plain_outcome = run_deletion_workflow(
+            client,
+            DeletionCriteria(record_types=frozenset({RecordType.POST}), keep_days=90),
+            now=now,
+        )
+        assert plain_outcome.stats.targeted == 2
+        assert "/xrpc/app.bsky.feed.getPosts" not in calls
+
+        # With max_likes -> hydrates only the 2 candidate URIs (skips recent post)
+        liked_outcome = run_deletion_workflow(
+            client,
+            DeletionCriteria(record_types=frozenset({RecordType.POST}), keep_days=90, max_likes=5),
+            now=now,
+        )
+        assert liked_outcome.stats.targeted == 1
+        assert hydrated_batches == [
+            [
+                f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3klow",
+                f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3kviral",
+            ]
+        ]

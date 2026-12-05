@@ -3,7 +3,7 @@
 > Minimal, dry-run-first Python CLI to prune Bluesky posts, replies, reposts, and likes by date and retention criteria.
 
 [![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![Version](https://img.shields.io/badge/version-2026.12.008-blue.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/version-2026.12.009-blue.svg)](pyproject.toml)
 [![CLI Framework](https://img.shields.io/badge/CLI-Typer-009688?style=flat)](https://typer.tiangolo.com/)
 [![Terminal UI](https://img.shields.io/badge/UI-Rich-E9573F?style=flat)](https://rich.readthedocs.io/)
 [![HTTP Client](https://img.shields.io/badge/HTTP-httpx-4A5568?style=flat)](https://www.python-httpx.org/)
@@ -96,6 +96,10 @@ bdel --before 2026-01-01 --types likes,reposts --execute --yes
 | `--after` | — | — | Delete records on or after UTC date | `None` |
 | `--types` | `-t` | — | `posts,replies,reposts,likes` or `all` | `all` |
 | `--keep-pinned` | — | — | Protect pinned post (`--no-keep-pinned` disables) | `True` |
+| `--match-text` | — | — | Only delete records matching substring/regex | `None` |
+| `--exclude-text` | — | — | Keep records matching substring/regex | `None` |
+| `--max-likes` | — | — | Only delete posts/replies with likes ≤ `N` | `None` |
+| `--max-deletes` | — | — | Cap deletions to at most `N` records per run | `None` |
 | `--execute` | — | — | Execute remote deletions (default is dry-run) | `False` |
 | `--yes` | `-y` | — | Skip interactive `y/N` confirmation | `False` |
 | `--version` | `-V` | — | Show CalVer version and exit | — |

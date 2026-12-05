@@ -66,7 +66,7 @@ def _make_mock_client(
             return httpx.Response(200, json={})
         return httpx.Response(404)
 
-    return AtProtoClient(transport=httpx.MockTransport(handler))
+    return AtProtoClient(transport=httpx.MockTransport(handler), sleep_fn=lambda _d: None)
 
 
 def test_help_and_version_flags() -> None:
@@ -158,3 +158,32 @@ def test_error_output_redacts_app_password(monkeypatch: pytest.MonkeyPatch) -> N
     assert result.exit_code == 1
     assert SYNTHETIC_PW not in result.output
     assert "[REDACTED]" in result.output
+
+
+def test_cli_optional_filters_pass_through(monkeypatch: pytest.MonkeyPatch) -> None:
+    deleted: list[str] = []
+    monkeypatch.setattr(cli_module, "console", create_console(width=80))
+    monkeypatch.setattr(cli_module, "_create_client", lambda _pds: _make_mock_client(deleted))
+
+    result = runner.invoke(
+        cli_module.app,
+        [
+            "--handle",
+            SYNTHETIC_HANDLE,
+            "--keep-days",
+            "90",
+            "--match-text",
+            "old",
+            "--exclude-text",
+            "never",
+            "--max-deletes",
+            "1",
+            "--execute",
+            "--yes",
+        ],
+        env={"BLUESKY_APP_PASSWORD": SYNTHETIC_PW},
+    )
+
+    assert result.exit_code == 0
+    assert deleted == ["3kold1"]
+    assert "DELETION COMPLETE" in result.output

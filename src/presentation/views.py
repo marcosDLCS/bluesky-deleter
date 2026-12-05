@@ -50,6 +50,14 @@ def _format_criteria_summary(criteria: DeletionCriteria, plan: DeletionPlan) -> 
     types_str = ",".join(rt.value for rt in ALL_RECORD_TYPES if rt in criteria.record_types)
     parts.append(f"types={types_str}")
     parts.append(f"pinned={'keep' if criteria.keep_pinned else 'allow'}")
+    if criteria.match_text is not None:
+        parts.append(f"match={_truncate(criteria.match_text, 16)}")
+    if criteria.exclude_text is not None:
+        parts.append(f"exclude={_truncate(criteria.exclude_text, 16)}")
+    if criteria.max_likes is not None:
+        parts.append(f"max-likes={criteria.max_likes}")
+    if criteria.max_deletes is not None:
+        parts.append(f"max-deletes={criteria.max_deletes}")
     return " · ".join(parts)
 
 

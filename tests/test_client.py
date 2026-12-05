@@ -391,3 +391,42 @@ def test_naive_timezone_in_test_helper_unused_import_guard() -> None:
     plus_two = timezone(timedelta(hours=2))
     sample = datetime(2026, 5, 1, 10, 0, tzinfo=plus_two).isoformat()
     assert parse_record_timestamp(sample, "3k1") == datetime(2026, 5, 1, 8, 0, tzinfo=UTC)
+
+
+def test_get_post_like_counts_batches_by_25() -> None:
+    batch_sizes: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/xrpc/com.atproto.server.createSession":
+            return httpx.Response(
+                200,
+                json={
+                    "did": SYNTHETIC_DID,
+                    "handle": SYNTHETIC_HANDLE,
+                    "accessJwt": "mock-access",
+                    "refreshJwt": "mock-refresh",
+                },
+            )
+        if request.url.path == "/xrpc/app.bsky.feed.getPosts":
+            uris = request.url.params.get_list("uris")
+            batch_sizes.append(len(uris))
+            return httpx.Response(
+                200,
+                json={
+                    "posts": [
+                        {"uri": uri, "likeCount": idx} for idx, uri in enumerate(uris, start=1)
+                    ]
+                },
+            )
+        return httpx.Response(404)
+
+    uris = [f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k{i:03d}" for i in range(28)]
+    with AtProtoClient(transport=httpx.MockTransport(handler)) as client:
+        client.login(SYNTHETIC_HANDLE, SYNTHETIC_PW)
+        assert client.get_post_like_counts([]) == {}
+        counts = client.get_post_like_counts(uris)
+
+    assert batch_sizes == [25, 3]
+    assert len(counts) == 28
+    assert counts[uris[0]] == 1
+    assert counts[uris[25]] == 1

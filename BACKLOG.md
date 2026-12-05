@@ -25,22 +25,13 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 ## 📊 Prioritized Task Overview
 
-| ID | Priority | Category | Title | Target Components |
-| :--- | :---: | :--- | :--- | :--- |
-| `FEAT-2` | `P2` | Features | Add optional lightweight filters (`--match-text`, `--exclude-text`, `--max-likes`, `--max-deletes`) | `src/criteria/engine.py`, `src/client/atproto.py`, `src/cli.py`, `tests/test_criteria.py` |
+_All prioritized tasks completed._
 
 ---
 
 ## 🚀 Features
 
-### `FEAT-2` `[P2]` — Add optional lightweight filters (`--match-text`, `--exclude-text`, `--max-likes`, `--max-deletes`)
-- **Goal:** Extend `src/criteria/engine.py` and the CLI with optional content, engagement, and safety-cap filters while avoiding extra API calls when those options are not used.
-- **Target Components:**
-  - `src/criteria/engine.py`, `src/client/atproto.py`, `src/cli.py`, `tests/test_criteria.py`
-- **Acceptance Criteria:**
-  1. Add `--match-text` and `--exclude-text` filters supporting case-insensitive substrings or regular expressions.
-  2. Add `--max-likes` threshold filtering, triggering lazy batched `getPosts` hydration in `src/client/atproto.py` **only** when `--max-likes` is specified.
-  3. Add a `--max-deletes N` safety cap that bounds the number of records deleted in a single run, with unit tests covering filter combinations and cap enforcement.
+_No pending tasks._
 
 ---
 

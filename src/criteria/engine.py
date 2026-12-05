@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
@@ -95,12 +96,24 @@ def resolve_cutoff(criteria: DeletionCriteria, evaluated_at: datetime) -> dateti
     return cutoff
 
 
+def _compile_optional_regex(pattern: str | None, flag_name: str) -> re.Pattern[str] | None:
+    """Compile an optional case-insensitive regex pattern."""
+    if pattern is None:
+        return None
+    try:
+        return re.compile(pattern, re.IGNORECASE)
+    except re.error as exc:
+        raise ValidationError(f"Invalid '{flag_name}' regex: {exc}") from exc
+
+
 def evaluate_record(
     record: BlueskyRecord,
     criteria: DeletionCriteria,
     *,
     cutoff: datetime | None,
     pinned_post_uri: str | None = None,
+    match_pattern: re.Pattern[str] | None = None,
+    exclude_pattern: re.Pattern[str] | None = None,
 ) -> RecordDecision:
     """Evaluate a single BlueskyRecord against criteria and safety protections."""
     if record.record_type not in criteria.record_types:
@@ -128,6 +141,42 @@ def evaluate_record(
                 reason="Earlier than lower bound",
             )
 
+    active_match = (
+        match_pattern
+        if match_pattern is not None
+        else _compile_optional_regex(criteria.match_text, "--match-text")
+    )
+    if active_match is not None and not active_match.search(record.text):
+        return RecordDecision(
+            record=record,
+            should_delete=False,
+            reason="Text did not match filter",
+        )
+
+    active_exclude = (
+        exclude_pattern
+        if exclude_pattern is not None
+        else _compile_optional_regex(criteria.exclude_text, "--exclude-text")
+    )
+    if active_exclude is not None and active_exclude.search(record.text):
+        return RecordDecision(
+            record=record,
+            should_delete=False,
+            reason="Matched excluded text",
+        )
+
+    if (
+        criteria.max_likes is not None
+        and record.record_type in (RecordType.POST, RecordType.REPLY)
+        and record.like_count is not None
+        and record.like_count > criteria.max_likes
+    ):
+        return RecordDecision(
+            record=record,
+            should_delete=False,
+            reason=f"Likes above threshold ({record.like_count} > {criteria.max_likes})",
+        )
+
     if criteria.keep_days is not None:
         delete_reason = f"Older than {criteria.keep_days} days"
     elif cutoff is not None and criteria.after is not None:
@@ -150,20 +199,34 @@ def build_deletion_plan(
     """Evaluate all records and produce an immutable DeletionPlan."""
     evaluated_at = _require_utc(now, "now") if now is not None else datetime.now(UTC)
     cutoff = resolve_cutoff(criteria, evaluated_at)
+    match_pattern = _compile_optional_regex(criteria.match_text, "--match-text")
+    exclude_pattern = _compile_optional_regex(criteria.exclude_text, "--exclude-text")
 
-    decisions = tuple(
-        evaluate_record(
+    decisions: list[RecordDecision] = []
+    selected_deletes = 0
+    for record in records:
+        decision = evaluate_record(
             record,
             criteria,
             cutoff=cutoff,
             pinned_post_uri=pinned_post_uri,
+            match_pattern=match_pattern,
+            exclude_pattern=exclude_pattern,
         )
-        for record in records
-    )
+        if decision.should_delete:
+            if criteria.max_deletes is not None and selected_deletes >= criteria.max_deletes:
+                decision = RecordDecision(
+                    record=decision.record,
+                    should_delete=False,
+                    reason=f"Skipped: max-deletes cap ({criteria.max_deletes})",
+                )
+            else:
+                selected_deletes += 1
+        decisions.append(decision)
 
     return DeletionPlan(
         criteria=criteria,
         evaluated_at=evaluated_at,
         cutoff=cutoff,
-        decisions=decisions,
+        decisions=tuple(decisions),
     )

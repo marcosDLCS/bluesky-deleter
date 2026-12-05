@@ -71,6 +71,10 @@ def _build_criteria(
     after: str | None,
     types: str,
     keep_pinned: bool,
+    match_text: str | None = None,
+    exclude_text: str | None = None,
+    max_likes: int | None = None,
+    max_deletes: int | None = None,
 ) -> DeletionCriteria:
     """Parse CLI options into a validated DeletionCriteria object."""
     from src.criteria import parse_record_types, parse_utc_date
@@ -86,6 +90,10 @@ def _build_criteria(
         before=before_dt,
         after=after_dt,
         keep_pinned=keep_pinned,
+        match_text=match_text,
+        exclude_text=exclude_text,
+        max_likes=max_likes,
+        max_deletes=max_deletes,
     )
 
 
@@ -132,6 +140,28 @@ def run(
         "--keep-pinned/--no-keep-pinned",
         help="Protect pinned post from deletion.",
     ),
+    match_text: str | None = typer.Option(
+        None,
+        "--match-text",
+        help="Only target records matching substring or regex (case-insensitive).",
+    ),
+    exclude_text: str | None = typer.Option(
+        None,
+        "--exclude-text",
+        help="Preserve records matching substring or regex (case-insensitive).",
+    ),
+    max_likes: int | None = typer.Option(
+        None,
+        "--max-likes",
+        min=0,
+        help="Only target posts/replies with likeCount <= N.",
+    ),
+    max_deletes: int | None = typer.Option(
+        None,
+        "--max-deletes",
+        min=1,
+        help="Cap deletions to at most N records per run.",
+    ),
     execute: bool = typer.Option(
         False,
         "--execute",
@@ -161,6 +191,10 @@ def run(
             after=after,
             types=types,
             keep_pinned=keep_pinned,
+            match_text=match_text,
+            exclude_text=exclude_text,
+            max_likes=max_likes,
+            max_deletes=max_deletes,
         )
         clean_handle, app_password = _resolve_credentials(handle)
 

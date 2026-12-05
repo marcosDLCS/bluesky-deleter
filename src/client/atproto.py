@@ -229,6 +229,32 @@ class AtProtoClient:
                     return uri
         return None
 
+    def get_post_like_counts(self, uris: Sequence[str]) -> dict[str, int]:
+        """Hydrate likeCount for post/reply AT-URIs in 25-URI app.bsky.feed.getPosts batches."""
+        unique_uris = list(dict.fromkeys(uri for uri in uris if uri))
+        if not unique_uris:
+            return {}
+
+        counts: dict[str, int] = {}
+        for start in range(0, len(unique_uris), 25):
+            chunk = unique_uris[start : start + 25]
+            response = self._request(
+                "GET",
+                "/xrpc/app.bsky.feed.getPosts",
+                params=[("uris", uri) for uri in chunk],
+            )
+            payload = response.json()
+            raw_posts = payload.get("posts", []) if isinstance(payload, dict) else []
+            if isinstance(raw_posts, list):
+                for post in raw_posts:
+                    if not isinstance(post, dict):
+                        continue
+                    uri = post.get("uri")
+                    if isinstance(uri, str) and uri:
+                        raw_likes = post.get("likeCount", 0)
+                        counts[uri] = int(raw_likes) if isinstance(raw_likes, int | float) else 0
+        return counts
+
     def list_records(
         self,
         collection: str,
@@ -444,7 +470,7 @@ class AtProtoClient:
         method: str,
         path: str,
         *,
-        params: dict[str, str | int] | None = None,
+        params: Sequence[tuple[str, str | int]] | dict[str, str | int] | None = None,
         json: dict[str, object] | None = None,
         auth_required: bool = True,
         auto_refresh: bool = True,

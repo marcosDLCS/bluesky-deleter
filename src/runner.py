@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 
 from src.client import AtProtoClient
 from src.criteria import build_deletion_plan
@@ -33,16 +33,46 @@ def plan_deletion(
     now: datetime | None = None,
     on_fetch_progress: Callable[[int], None] | None = None,
 ) -> DeletionPlan:
-    """Fetch targeted records (and pinned post if needed) and build a DeletionPlan."""
+    """Fetch targeted records (and pinned post / likes if needed) and build a DeletionPlan."""
+    evaluated_at = (
+        now.astimezone(UTC) if now is not None and now.tzinfo else (now or datetime.now(UTC))
+    )
+
     pinned_post_uri: str | None = None
     if criteria.keep_pinned and RecordType.POST in criteria.record_types:
         pinned_post_uri = client.get_pinned_post_uri()
 
     records = client.fetch_records(criteria.record_types, on_progress=on_fetch_progress)
+
+    if criteria.max_likes is not None and (
+        RecordType.POST in criteria.record_types or RecordType.REPLY in criteria.record_types
+    ):
+        pre_criteria = replace(criteria, max_likes=None, max_deletes=None)
+        pre_plan = build_deletion_plan(
+            records,
+            pre_criteria,
+            now=evaluated_at,
+            pinned_post_uri=pinned_post_uri,
+        )
+        candidate_uris = [
+            decision.record.uri
+            for decision in pre_plan.to_delete
+            if decision.record.record_type in (RecordType.POST, RecordType.REPLY)
+        ]
+        if candidate_uris:
+            like_counts = client.get_post_like_counts(candidate_uris)
+            candidate_set = set(candidate_uris)
+            records = [
+                replace(record, like_count=like_counts.get(record.uri, 0))
+                if record.uri in candidate_set
+                else record
+                for record in records
+            ]
+
     return build_deletion_plan(
         records,
         criteria,
-        now=now,
+        now=evaluated_at,
         pinned_post_uri=pinned_post_uri,
     )
 

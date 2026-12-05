@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -79,6 +80,10 @@ class DeletionCriteria:
     before: datetime | None = None
     after: datetime | None = None
     keep_pinned: bool = True
+    match_text: str | None = None
+    exclude_text: str | None = None
+    max_likes: int | None = None
+    max_deletes: int | None = None
 
     def __post_init__(self) -> None:
         if not self.record_types:
@@ -97,6 +102,20 @@ class DeletionCriteria:
             _require_aware_datetime(self.after, "after")
         if self.before is not None and self.after is not None and self.after >= self.before:
             raise ValidationError("'after' must be strictly earlier than 'before'.")
+        if self.max_likes is not None and self.max_likes < 0:
+            raise ValidationError("'max_likes' must be zero or greater.")
+        if self.max_deletes is not None and self.max_deletes < 1:
+            raise ValidationError("'max_deletes' must be 1 or greater.")
+        if self.match_text is not None:
+            try:
+                re.compile(self.match_text, re.IGNORECASE)
+            except re.error as exc:
+                raise ValidationError(f"Invalid '--match-text' regex: {exc}") from exc
+        if self.exclude_text is not None:
+            try:
+                re.compile(self.exclude_text, re.IGNORECASE)
+            except re.error as exc:
+                raise ValidationError(f"Invalid '--exclude-text' regex: {exc}") from exc
 
 
 @dataclass(frozen=True)

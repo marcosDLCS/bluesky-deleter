@@ -218,3 +218,99 @@ def test_record_type_filtering_and_pinned_protection() -> None:
 def test_naive_now_rejected() -> None:
     with pytest.raises(ValidationError, match="timezone-aware"):
         build_deletion_plan([], DeletionCriteria(keep_days=90), now=datetime(2026, 12, 5))
+
+
+def test_text_filters_and_invalid_regex_validation() -> None:
+    now = datetime(2026, 12, 5, 0, 0, tzinfo=UTC)
+    old_ts = datetime(2026, 1, 1, 0, 0, tzinfo=UTC)
+
+    records = [
+        BlueskyRecord(
+            uri=f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k1",
+            cid="c1",
+            rkey="3k1",
+            collection="app.bsky.feed.post",
+            record_type=RecordType.POST,
+            created_at=old_ts,
+            text="Daily Status: coffee break",
+        ),
+        BlueskyRecord(
+            uri=f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k2",
+            cid="c2",
+            rkey="3k2",
+            collection="app.bsky.feed.post",
+            record_type=RecordType.POST,
+            created_at=old_ts,
+            text="Daily Status: important announcement #keep",
+        ),
+        BlueskyRecord(
+            uri=f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k3",
+            cid="c3",
+            rkey="3k3",
+            collection="app.bsky.feed.post",
+            record_type=RecordType.POST,
+            created_at=old_ts,
+            text="Random thoughts",
+        ),
+    ]
+
+    criteria = DeletionCriteria(
+        keep_days=90,
+        match_text=r"daily\s+status",
+        exclude_text="#keep",
+    )
+    plan = build_deletion_plan(records, criteria, now=now)
+    assert [d.record.rkey for d in plan.to_delete] == ["3k1"]
+    assert plan.to_keep[0].reason == "Matched excluded text"
+    assert plan.to_keep[1].reason == "Text did not match filter"
+
+    with pytest.raises(ValidationError, match="Invalid '--match-text' regex"):
+        DeletionCriteria(keep_days=90, match_text="[unclosed")
+    with pytest.raises(ValidationError, match="Invalid '--exclude-text' regex"):
+        DeletionCriteria(keep_days=90, exclude_text="(unclosed")
+
+
+def test_max_likes_and_max_deletes_cap() -> None:
+    now = datetime(2026, 12, 5, 0, 0, tzinfo=UTC)
+    old_ts = datetime(2026, 1, 1, 0, 0, tzinfo=UTC)
+
+    records = [
+        BlueskyRecord(
+            uri=f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k1",
+            cid="c1",
+            rkey="3k1",
+            collection="app.bsky.feed.post",
+            record_type=RecordType.POST,
+            created_at=old_ts,
+            like_count=2,
+        ),
+        BlueskyRecord(
+            uri=f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k2",
+            cid="c2",
+            rkey="3k2",
+            collection="app.bsky.feed.post",
+            record_type=RecordType.POST,
+            created_at=old_ts,
+            like_count=25,
+        ),
+        BlueskyRecord(
+            uri=f"at://{SYNTHETIC_DID}/app.bsky.feed.post/3k3",
+            cid="c3",
+            rkey="3k3",
+            collection="app.bsky.feed.post",
+            record_type=RecordType.POST,
+            created_at=old_ts,
+            like_count=0,
+        ),
+    ]
+
+    criteria = DeletionCriteria(keep_days=90, max_likes=5, max_deletes=1)
+    plan = build_deletion_plan(records, criteria, now=now)
+    assert [d.record.rkey for d in plan.to_delete] == ["3k1"]
+    assert plan.to_keep[0].reason == "Likes above threshold (25 > 5)"
+    assert plan.to_keep[1].reason == "Skipped: max-deletes cap (1)"
+
+    with pytest.raises(ValidationError, match="max_likes"):
+        DeletionCriteria(keep_days=90, max_likes=-1)
+    with pytest.raises(ValidationError, match="max_deletes"):
+        DeletionCriteria(keep_days=90, max_deletes=0)
