@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `DES-1` | `P1` | Design | Build 80-column Rich console views (preview, live progress & stats output) | `src/presentation/console.py`, `src/presentation/views.py`, `tests/test_presentation.py` |
 | `SIMP-1` | `P1` | Simplicity | Build single-command Typer CLI (`bdel`) with safe auth & confirmation prompts | `src/cli.py`, `tests/test_cli.py` |
 | `DOC-1` | `P1` | Documentation | Author concise `README.md`, `AGENTS.md` & `CONTRIBUTING.md` | `README.md`, `AGENTS.md`, `CONTRIBUTING.md` |
 | `FEAT-2` | `P2` | Features | Add optional lightweight filters (`--match-text`, `--exclude-text`, `--max-likes`, `--max-deletes`) | `src/criteria/engine.py`, `src/client/atproto.py`, `src/cli.py`, `tests/test_criteria.py` |
@@ -93,11 +92,4 @@ _No pending tasks._
 
 ## 🎨 Design
 
-### `DES-1` `[P1]` — Build 80-column Rich console views (preview, live progress & stats output)
-- **Goal:** Craft a clean, modern 80-column Rich terminal UI with semantic theme tokens, `box.ROUNDED` panels/tables, a scannable dry-run preview, live progress bars, and a crisp deletion stats summary.
-- **Target Components:**
-  - `src/presentation/__init__.py`, `src/presentation/console.py`, `src/presentation/views.py`, `tests/test_presentation.py`
-- **Acceptance Criteria:**
-  1. Define `CUSTOM_THEME` in `src/presentation/console.py` with semantic tokens (`info`, `warning`, `danger`, `success`, `metric`, `dimmed`, `panel.border`, `table.header`) and use zero raw color literals in `src/presentation/views.py`.
-  2. Render all views strictly within 80 columns using `box.ROUNDED` and `no_wrap=True` on counts/dates/types: (a) dry-run preview panel with criteria summary, per-type kept vs. to-delete table, and sample target records; (b) live Rich progress bar during record fetching and deletion; and (c) final stats summary panel (scanned, kept, protected, deleted, failed, elapsed time).
-  3. Verify all views (including zero-match, dry-run, and execute stats states) render cleanly at 80-column console width in `tests/test_presentation.py`.
+_No pending tasks._
