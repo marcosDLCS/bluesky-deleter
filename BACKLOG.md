@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `SIMP-1` | `P1` | Simplicity | Build single-command Typer CLI (`bdel`) with safe auth & confirmation prompts | `src/cli.py`, `tests/test_cli.py` |
 | `DOC-1` | `P1` | Documentation | Author concise `README.md`, `AGENTS.md` & `CONTRIBUTING.md` | `README.md`, `AGENTS.md`, `CONTRIBUTING.md` |
 | `FEAT-2` | `P2` | Features | Add optional lightweight filters (`--match-text`, `--exclude-text`, `--max-likes`, `--max-deletes`) | `src/criteria/engine.py`, `src/client/atproto.py`, `src/cli.py`, `tests/test_criteria.py` |
 
@@ -79,14 +78,7 @@ _No pending tasks._
 
 ## 🧹 Simplicity
 
-### `SIMP-1` `[P1]` — Build single-command Typer CLI (`bdel`) with safe auth & confirmation prompts
-- **Goal:** Deliver a sleek, single-command Typer CLI entry point in `src/cli.py` with zero subcommand or config-file clutter, safe ephemeral credential handling, and clean error reporting.
-- **Target Components:**
-  - `src/cli.py`, `tests/test_cli.py`
-- **Acceptance Criteria:**
-  1. Expose a single root Typer command `bdel` (plus `-V`/`--version` and `-h`/`--help`) accepting `--handle` (`BLUESKY_HANDLE`), `--keep-days`, `--before`, `--after`, `--types`, `--keep-pinned`/`--no-keep-pinned`, `--execute`, and `--yes`, using lazy imports so `--help`/`--version` stay fast.
-  2. Resolve App Passwords strictly from `BLUESKY_APP_PASSWORD` or an interactive masked `getpass` prompt (never persisted to disk and always redacted from exceptions/output), and require an interactive `y/N` confirmation before deleting when `--execute` is passed without `--yes`.
-  3. Wrap execution in a clean `BdelError` boundary formatting errors concisely with exit code `1` (exit code `0` on dry-run, aborted prompt, or completed deletion) and verify all flows with Typer's `CliRunner` in `tests/test_cli.py`.
+_No pending tasks._
 
 ---
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bluesky-deleter"
-version = "2026.12.006"
+version = "2026.12.007"
 description = "Lightweight CLI to delete Bluesky posts, replies, reposts, and likes by date and retention criteria"
 readme = "README.md"
 requires-python = ">=3.14"
