@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `DOC-1` | `P1` | Documentation | Author concise `README.md`, `AGENTS.md` & `CONTRIBUTING.md` | `README.md`, `AGENTS.md`, `CONTRIBUTING.md` |
 | `FEAT-2` | `P2` | Features | Add optional lightweight filters (`--match-text`, `--exclude-text`, `--max-likes`, `--max-deletes`) | `src/criteria/engine.py`, `src/client/atproto.py`, `src/cli.py`, `tests/test_criteria.py` |
 
 ---
@@ -65,14 +64,7 @@ _No pending tasks._
 
 ## 📚 Documentation
 
-### `DOC-1` `[P1]` — Author concise `README.md`, `AGENTS.md` & `CONTRIBUTING.md`
-- **Goal:** Provide clear, minimal repository documentation with badges, terminal output preview, quick-start usage, contributor checks, and autonomous agent guidelines.
-- **Target Components:**
-  - `README.md`, `AGENTS.md`, `CONTRIBUTING.md`
-- **Acceptance Criteria:**
-  1. Author `README.md` with shield badges (Python, CalVer `version`, Typer, Rich, httpx, Ruff, Pre-commit, MIT), an 80-column terminal preview (dry-run + stats), brief App Password setup, Quick Start examples (`bdel --keep-days 90`, `bdel --keep-days 90 --execute`), option table, and links to `AGENTS.md`, `CONTRIBUTING.md`, and `BACKLOG.md` (using only synthetic handles like `alice.test.invalid`).
-  2. Author concise `AGENTS.md` documenting the minimal module layout, safety invariants (dry-run default, secret redaction), and agent directives (typing, Ruff, Pytest, `src.security`, CalVer, backlog sync).
-  3. Author `CONTRIBUTING.md` documenting dev setup, Ruff/Pytest commands, Conventional Commits, CalVer (`python3 -m src.version bump`), and `src.security`.
+_No pending tasks._
 
 ---
 
