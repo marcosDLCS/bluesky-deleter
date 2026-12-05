@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `ARCH-2` | `P1` | Architecture | Implement AT Protocol XRPC client (`httpx`) with pagination & rate-limit backoff | `src/client/atproto.py`, `tests/test_client.py` |
 | `FEAT-1` | `P1` | Features | Implement date & retention criteria filter (`--keep-days`, `--before`, `--after`) | `src/criteria/engine.py`, `tests/test_criteria.py` |
 | `COH-1` | `P1` | Cohesion | Implement dry-run & deletion runner with stats aggregation | `src/runner.py`, `tests/test_runner.py` |
 | `DES-1` | `P1` | Design | Build 80-column Rich console views (preview, live progress & stats output) | `src/presentation/console.py`, `src/presentation/views.py`, `tests/test_presentation.py` |
@@ -61,14 +60,7 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 ## 🏗️ Architecture
 
-### `ARCH-2` `[P1]` — Implement AT Protocol XRPC client (`httpx`) with pagination & rate-limit backoff
-- **Goal:** Build a lean AT Protocol XRPC client using `httpx` to authenticate, paginate user records, parse UTC timestamps accurately, and delete records reliably within Bluesky rate limits.
-- **Target Components:**
-  - `src/client/__init__.py`, `src/client/atproto.py`, `tests/test_client.py`
-- **Acceptance Criteria:**
-  1. Implement XRPC calls for `com.atproto.server.createSession`, `refreshSession`, `app.bsky.actor.getProfile` (pinned post URI), paginated `com.atproto.repo.listRecords` (`app.bsky.feed.post`, `app.bsky.feed.like`, `app.bsky.feed.repost`), and batched `com.atproto.repo.applyWrites` deletes with per-record `deleteRecord` fallback on partial failure.
-  2. Parse `createdAt` timestamps strictly to timezone-aware UTC `datetime` objects, falling back to decoding the ATProto record key TID timestamp when `createdAt` is absent or malformed.
-  3. Handle HTTP `429`, `Retry-After`, and `RateLimit-Reset` headers with bounded exponential backoff + jitter, verified offline using `httpx.MockTransport` unit tests.
+_No pending tasks._
 
 ---
 
