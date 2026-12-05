@@ -27,7 +27,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 
 | ID | Priority | Category | Title | Target Components |
 | :--- | :---: | :--- | :--- | :--- |
-| `ARCH-1` | `P1` | Architecture | Bootstrap project skeleton, tooling, CalVer & domain models | `pyproject.toml`, `requirements.txt`, `.pre-commit-config.yaml`, `src/version.py`, `src/domain/` |
 | `SEC-1` | `P1` | Security | Add secret & privacy scanner (`src/security.py`) with pre-commit hook | `src/security.py`, `.pre-commit-config.yaml`, `tests/test_security.py` |
 | `ARCH-2` | `P1` | Architecture | Implement AT Protocol XRPC client (`httpx`) with pagination & rate-limit backoff | `src/client/atproto.py`, `tests/test_client.py` |
 | `FEAT-1` | `P1` | Features | Implement date & retention criteria filter (`--keep-days`, `--before`, `--after`) | `src/criteria/engine.py`, `tests/test_criteria.py` |
@@ -62,15 +61,6 @@ This document tracks prioritized, actionable tasks to build **Bluesky Deleter (`
 ---
 
 ## 🏗️ Architecture
-
-### `ARCH-1` `[P1]` — Bootstrap project skeleton, tooling, CalVer & domain models
-- **Goal:** Establish the foundational Python 3.14+ package layout, lean dependencies, Ruff/Pytest/pre-commit setup, CalVer automation, and pure domain models and typed exceptions.
-- **Target Components:**
-  - `pyproject.toml`, `requirements.txt`, `.pre-commit-config.yaml`, `src/__init__.py`, `src/version.py`, `src/domain/__init__.py`, `src/domain/models.py`, `src/domain/exceptions.py`, `tests/__init__.py`, `tests/test_version.py`, `tests/test_domain.py`
-- **Acceptance Criteria:**
-  1. Configure `pyproject.toml` (`name = "bluesky-deleter"`, script `bdel = "src.cli:main"`, `requires-python = ">=3.14"`, runtime dependencies `httpx`, `rich`, `typer`, dev dependencies `pytest`, `ruff`, `pre-commit`, Ruff `line-length = 100` and `target-version = "py314"`) and sync `requirements.txt`.
-  2. Implement `src/version.py` (`YYYY.MM.NNN` CalVer with `get`, `bump`, `check`, and `hook` actions) and `.pre-commit-config.yaml` (standard hygiene hooks, `ruff-check --fix`, `ruff-format`, and local `calver-version` hook).
-  3. Define pure typed dataclasses (`RecordType`, `BlueskyRecord`, `DeletionCriteria`, `DeletionPlan`, `DeletionStats`) in `src/domain/models.py` and typed exceptions (`BdelError`, `AuthError`, `ApiError`, `RateLimitError`, `ValidationError`) in `src/domain/exceptions.py`, verified by unit tests (`ruff check`, `ruff format --check`, `pytest`).
 
 ### `ARCH-2` `[P1]` — Implement AT Protocol XRPC client (`httpx`) with pagination & rate-limit backoff
 - **Goal:** Build a lean AT Protocol XRPC client using `httpx` to authenticate, paginate user records, parse UTC timestamps accurately, and delete records reliably within Bluesky rate limits.
